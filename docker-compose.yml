@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stockflow}
+      POSTGRES_DB: ${POSTGRES_DB:-stockflow}
+    volumes:
+      - stockflow-db:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-stockflow}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-stockflow}@db:5432/${POSTGRES_DB:-stockflow}?schema=public
+      STOCKFLOW_SESSION_SECRET: ${STOCKFLOW_SESSION_SECRET:?set STOCKFLOW_SESSION_SECRET in .env}
+    ports:
+      - "3000:3000"
+
+volumes:
+  stockflow-db:

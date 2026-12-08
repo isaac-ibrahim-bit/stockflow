@@ -18,6 +18,18 @@ pnpm --filter web db:migrate
 pnpm --filter web dev
 ```
 
+### Docker
+
+Run the app and a PostgreSQL database together from the repository root:
+
+```sh
+cp .env.example .env
+# set STOCKFLOW_SESSION_SECRET in .env
+docker compose up --build
+```
+
+Migrations are applied automatically when the container starts. The app is available at http://localhost:3000.
+
 ## Authentication
 
 Visiting `/` redirects unauthenticated visitors to `/login`. The `/register` page creates a user, an organization, and an `OWNER` membership in a single transaction, then starts a session. Passwords are hashed with scrypt and a random per-user salt before being stored.

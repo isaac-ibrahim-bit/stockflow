@@ -2,6 +2,26 @@
 
 This Turborepo starter is maintained by the Turborepo core team.
 
+## Docker
+
+The `web` app can be run with PostgreSQL using Docker Compose.
+
+```sh
+cp .env.example .env
+# edit .env and set a real STOCKFLOW_SESSION_SECRET
+docker compose up --build
+```
+
+The web app is served on http://localhost:3000. Migrations run automatically before the server starts, and database data is stored in the `stockflow-db` volume.
+
+To stop the stack:
+
+```sh
+docker compose down
+```
+
+Add `-v` to also delete the database volume.
+
 ## Using this example
 
 Run the following command:
